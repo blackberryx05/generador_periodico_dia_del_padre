@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Dad Chronicle - El Periódico de Papá</title>
+    
+    <!-- Fuentes elegantes estilo New York Times / New Yorker -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,700;1,6..72,400&family=Special+Elite&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- ESTILOS GLOBALES Y VARIABLES --- */
+        :root {
+            --bg-paper: #f9f6f0; /* Tono papel hueso/prensa antigua */
+            --bg-dark-paper: #f3edd3; /* Tono papel un poco más envejecido */
+            --text-color: #111111;
+            --text-muted: #444444;
+            --border-color: #111111;
+            --accent-color: #8b263e; /* Elegante rojo editorial antiguo */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #d1cbc4;
+            font-family: 'Newsreader', Georgia, serif;
+            color: var(--text-color);
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            background-image: radial-gradient(#e4dfd5 20%, transparent 20%),
+                              radial-gradient(#e4dfd5 20%, transparent 20%);
+            background-size: 8px 8px;
+            background-position: 0 0, 4px 4px;
+        }
+
+        /* --- CONTENEDOR DEL FORMULARIO DE PERSONALIZACIÓN --- */
+        .setup-container {
+            background: var(--bg-paper);
+            max-width: 550px;
+            width: 100%;
+            padding: 40px 30px;
+            border-radius: 4px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            border: 1px solid #c5beb4;
+            margin-top: 20px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .setup-container::before {
+            content: '';
+            position: absolute;
+            top: 5px; right: 5px; bottom: 5px; left: 5px;
+            border: 1px solid #e1dacb;
+            pointer-events: none;
+        }
+
+        .setup-header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px double var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        .setup-header h1 {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 2rem;
+            color: var(--text-color);
+            letter-spacing: -1px;
+            margin-bottom: 5px;
+        }
+
+        .setup-header p {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+            color: var(--text-color);
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="number"],
+        .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            font-family: 'Newsreader', serif;
+            font-size: 1.1rem;
+            border: 1px solid #b8b0a1;
+            background-color: #fafaf8;
+            color: var(--text-color);
+            border-radius: 0;
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--text-color);
+            background-color: #ffffff;
+        }
+
+        /* Input de Archivo Personalizado */
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload-label {
+            display: block;
+            padding: 15px;
+            background: #eae3d2;
+            border: 2px dashed #9d927d;
+            text-align: center;
+            cursor: pointer;
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .file-upload-label:hover {
+            background: #dfd7c2;
+            border-color: var(--text-color);
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-name-preview {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            font-style: italic;
+            color: var(--accent-color);
+            text-align: center;
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--text-color);
+            color: #ffffff;
+            border: none;
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-generate:hover {
+            background-color: #333333;
+        }
+
+        /* --- MAQUETA DEL PERIÓDICO (ESTILO NYT / THE NEW YORKER) --- */
+        .newspaper {
+            background-color: var(--bg-paper);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border: 1px solid #c5beb4;
+            margin: 20px auto;
+            position: relative;
+            color: var(--text-color);
+        }
+
+        /* Cabecera del Periódico */
+        .news-header {
+            text-align: center;
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .news-header-meta {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            padding: 5px 0;
+            font-size: 0.78rem;
+            font-weight: bold;
+            font-family: sans-serif;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .newspaper-title {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 4.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+            letter-spacing: -3px;
+            line-height: 1;
+            text-transform: uppercase;
+        }
+
+        /* Responsivo para el título */
+        @media (max-width: 768px) {
+            .newspaper-title {
+                font-size: 3rem;
+                letter-spacing: -1px;
+            }
+        }
+
+        .news-header-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 4px double var(--border-color);
+            border-bottom: 4px double var(--border-color);
+            padding: 8px 10px;
+            font-family: 'Playfair Display', serif;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .news-price {
+            font-style: italic;
+        }
+
+        /* Estructura de Columnas y Artículos */
+        .newspaper-grid {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 25px;
+            margin-top: 15px;
+        }
+
+        /* Noticia Principal */
+        .main-article {
+            border-right: 1px solid #dcd1be;
+            padding-right: 25px;
+        }
+
+        .headline {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            line-height: 1.1;
+            color: var(--text-color);
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 2.3rem;
+        }
+
+        .subheadline {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.15rem;
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            padding: 0 15%;
+            line-height: 1.3;
+        }
+
+        /* Contenido del Artículo Principal */
+        .main-story-content {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+        }
+
+        /* Imagen en Sepia/B&N */
+        .news-image-wrapper {
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-image {
+            width: 100%;
+            height: auto;
+            max-height: 380px;
+            object-fit: cover;
+            filter: grayscale(100%) sepia(30%) contrast(1.15) brightness(0.95);
+            transition: filter 0.3s;
+        }
+
+        .news-image-caption {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 0.8rem;
+            line-height: 1.3;
+            margin-top: 8px;
+            color: var(--text-muted);
+            text-align: left;
+            border-top: 1px solid #eae1d0;
+            padding-top: 6px;
+        }
+
+        /* Texto del Artículo */
+        .news-text {
+            font-size: 1.05rem;
+            line-height: 1.5;
+            text-align: justify;
+        }
+
+        .news-text p {
+            margin-bottom: 12px;
+            text-indent: 15px;
+        }
+
+        .news-text p:first-of-type {
+            text-indent: 0;
+        }
+
+        /* Letra Capital Tradicional */
+        .drop-cap::first-letter {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 3.8rem;
+            float: left;
+            margin-right: 8px;
+            margin-top: -4px;
+            line-height: 0.85;
+            color: var(--text-color);
+        }
+
+        /* Columna Lateral Derecha */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .widget-box {
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            background-color: var(--bg-dark-paper);
+        }
+
+        .widget-title {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 0.9rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 5px;
+            margin-bottom: 12px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Sección de Clima */
+        .weather-info {
+            text-align: center;
+        }
+
+        .weather-icon-sun {
+            font-size: 2.5rem;
+            margin: 5px 0;
+        }
+
+        .weather-status {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1rem;
+            line-height: 1.3;
+        }
+
+        /* Chistes de Papá */
+        .dad-joke-box {
+            font-family: 'Special Elite', monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: #2b2b2b;
+            text-align: center;
+        }
+
+        .btn-next-joke {
+            display: inline-block;
+            margin-top: 10px;
+            background: #111;
+            color: #fff;
+            border: none;
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+
+        .btn-next-joke:hover {
+            background: var(--accent-color);
+        }
+
+        /* Crucigrama Rápido de Papá */
+        .dad-crossword {
+            font-size: 0.8rem;
+        }
+
+        .crossword-row {
+            margin-bottom: 8px;
+        }
+
+        .crossword-clue {
+            font-style: italic;
+            margin-top: 2px;
+            color: var(--text-muted);
+        }
+
+        /* Línea Divisoria Intermedia */
+        .middle-divider {
+            border: 0;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 4px double var(--border-color);
+            height: 5px;
+            margin: 25px 0;
+            width: 100%;
+        }
+
+        /* Sección Inferior de Opinión y Breves */
+        .bottom-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 25px;
+        }
+
+        .opinion-column {
+            border-right: 1px solid #dcd1be;
+            padding-right: 25px;
+        }
+
+        .opinion-column:last-child {
+            border-right: none;
+            padding-right: 0;
+        }
+
+        .opinion-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+            line-height: 1.2;
+            text-transform: uppercase;
+        }
+
+        .opinion-author {
+            font-family: sans-serif;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        .opinion-text {
+            font-size: 0.95rem;
+            line-height: 1.45;
+            text-align: justify;
+            font-style: italic;
+        }
+
+        /* Panel de Acciones Finales (Imprimir, Volver a Editar) */
+        .newspaper-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .btn-action {
+            padding: 12px 24px;
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+
+        .btn-print {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border-color: var(--accent-color);
+        }
+
+        .btn-print:hover {
+            background-color: #63192b;
+        }
+
+        .btn-edit {
+            background-color: transparent;
+            color: var(--text-color);
+        }
+
+        .btn-edit:hover {
+            background-color: rgba(0,0,0,0.05);
+        }
+
+        /* Utilidad de invisibilidad */
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- RESPONSIVIDAD GENERAL --- */
+        @media (max-width: 850px) {
+            .newspaper-grid {
+                grid-template-columns: 1fr;
+            }
+            .main-article {
+                border-right: none;
+                padding-right: 0;
+            }
+            .bottom-section {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .opinion-column {
+                border-right: none;
+                padding-right: 0;
+                border-bottom: 1px solid #dcd1be;
+                padding-bottom: 20px;
+            }
+            .opinion-column:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .main-story-content {
+                grid-template-columns: 1fr;
+            }
+            .subheadline {
+                padding: 0 5%;
+            }
+            .newspaper {
+                padding: 20px 15px;
+            }
+        }
+
+        /* --- OPTIMIZACIÓN EXCLUSIVA PARA IMPRESIÓN (PDF/PAPEL) --- */
+        @media print {
+            body {
+                background: #ffffff !important;
+                padding: 0;
+                margin: 0;
+            }
+            .setup-container, .newspaper-actions, .btn-next-joke {
+                display: none !important;
+            }
+            .newspaper {
+                box-shadow: none !important;
+                border: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                background-color: #ffffff !important;
+            }
+            .widget-box {
+                background-color: #ffffff !important;
+                border: 1px solid #000000 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CONTAINER 1: FORMULARIO DE PERSONALIZACIÓN -->
+    <div id="setup-panel" class="setup-container">
+        <header class="setup-header">
+            <h1>The Dad Chronicle</h1>
+            <p>Genera una portada de periódico histórica y vintage para el mejor papá del mundo</p>
+        </header>
+
+        <form id="customizer-form">
+            <div class="form-group">
+                <label for="dad-name">Nombre completo de Papá:</label>
+                <input type="text" id="dad-name" required placeholder="Ej. Carlos Alberto Gómez" value="Rober Luis Ruiz Barrios">
+            </div>
+
+            <div class="form-group">
+                <label for="dad-year">Año de nacimiento:</label>
+                <input type="number" id="dad-year" required placeholder="Ej. 1975" min="1900" max="2026" value="1979">
+            </div>
+
+            <div class="form-group">
+                <label for="dad-achievement">Su mayor hazaña, pasatiempo o superpoder:</label>
+                <input type="text" id="dad-achievement" required placeholder="Ej. Dominar los asados del domingo" value="Ser el pilar diario de su familia, guiando con firmeza, protegiendo con amor y educando con el ejemplo">
+            </div>
+
+            <div class="form-group">
+                <label for="son-daughter">¿Quién redacta las columnas? (Hijos, Pareja, etc.):</label>
+                <input type="text" id="son-daughter" required placeholder="Ej. Sus orgullosos hijos" value="Su Orgullosa Esposa Gloria y sus Orgullosos Hijos Luis y Esteban">
+            </div>
+
+            <div class="form-group">
+                <label>Fotografía de Papá (Sepia automático):</label>
+                <div class="file-upload">
+                    <label for="dad-photo" class="file-upload-label" id="upload-label">
+                        📸 Selecciona una fotografía
+                    </label>
+                    <input type="file" id="dad-photo" accept="image/*">
+                </div>
+                <div id="file-name" class="file-name-preview">Ningún archivo seleccionado. Usaremos una por defecto si no subes una.</div>
+            </div>
+
+            <button type="submit" class="btn-generate">Imprimir Plancha Editorial</button>
+        </form>
+    </div>
+
+
+    <!-- CONTAINER 2: PORTADA DE PERIÓDICO (Oculta al inicio) -->
+    <div id="newspaper-panel" class="newspaper hidden">
+        
+        <!-- Cabecera Editorial -->
+        <header class="news-header">
+            <div class="news-header-meta">
+                <span>EDICIÓN ESPECIAL LIMITADA</span>
+                <span>REGISTRO HISTÓRICO FAMILIAR</span>
+                <span>VOL. XCV // NO. 24</span>
+            </div>
+            
+            <h1 class="newspaper-title">The Dad Chronicle</h1>
+            
+            <div class="news-header-details">
+                <span id="live-date">DOMINGO, 14 DE JUNIO DE 2026</span>
+                <span class="news-price">PRECIO: UN ABRAZO Y UN CAFÉ</span>
+            </div>
+        </header>
+
+        <!-- Retícula de Noticias Principal -->
+        <div class="newspaper-grid">
+            
+            <!-- Noticia Destacada -->
+            <main class="main-article">
+                <h2 class="headline" id="place-headline">¡HISTÓRICO! DECLARADO EL MEJOR PARRILLERO DEL SIGLO</h2>
+                <h3 class="subheadline" id="place-subheadline">El comité supremo familiar condecora unánimemente su trayectoria al mando del hogar y su incansable paciencia.</h3>
+                
+                <div class="main-story-content">
+                    
+                    <!-- Imagen de Portada -->
+                    <div class="news-image-wrapper">
+                        <!-- Imagen por defecto si el usuario no sube ninguna -->
+                        <img id="place-photo" class="news-image" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'><rect width='400' height='300' fill='%23eae3d2'/><text x='50%' y='50%' font-family='Georgia' font-size='20' fill='%23555' dominant-baseline='middle' text-anchor='middle'>[Retrato de Papá]</text></svg>" alt="Papá">
+                        <p class="news-image-caption" id="place-caption">Fotografía exclusiva de nuestro líder en su entorno natural.</p>
+                    </div>
+
+                    <!-- Cuerpo de la Noticia -->
+                    <div class="news-text">
+                        <p class="drop-cap" id="place-p1">Tras intensas deliberaciones y un análisis exhaustivo del comportamiento doméstico, se ha decretado oficialmente un nuevo récord.</p>
+                        <p id="place-p2">Los testigos describen el fenómeno como algo sin precedentes. Su técnica única no solo ha inspirado a generaciones de la familia, sino que ha establecido un nuevo estándar de oro en el control indiscutible de la sala de estar.</p>
+                        <p id="place-p3">Expertos en seguridad doméstica resaltan que el perímetro se mantiene perfectamente resguardado bajo sus normas tradicionales, especialmente la mítica regla de: "Venga acá... ¿cómo es que se busca el partido en esta vaina? Se me desconfiguró el televisor."</p>
+                    </div>
+
+                </div>
+            </main>
+
+            <!-- Columnas Laterales Decorativas/Divertidas -->
+            <aside class="sidebar">
+                
+                <!-- El Clima de Papá -->
+                <div class="widget-box weather-info">
+                    <h4 class="widget-title">El Clima</h4>
+                    <div class="weather-icon-sun">☀️</div>
+                    <p class="weather-status"><strong>Soleado</strong> con una probabilidad del 99% de chistes malos y ráfagas espontáneas de nostalgia.</p>
+                </div>
+
+                <!-- Los Chistes de Papá -->
+                <div class="widget-box">
+                    <h4 class="widget-title">El Chiste del Día</h4>
+                    <div class="dad-joke-box">
+                        <p id="joke-content">— ¿Cuál es el café más peligroso del mundo?<br>
+                        — El ex-preso."</p>
+                        <button class="btn-next-joke" id="next-joke-btn">Siguiente Chiste</button>
+                    </div>
+                </div>
+
+                <!-- Mini Pasatiempo -->
+                <div class="widget-box dad-crossword">
+                    <h4 class="widget-title">Crucigrama Expreso</h4>
+                    <div class="crossword-row">
+                        <strong>1. Horizontal:</strong>
+                        <p class="crossword-clue">Aparato tecnológico que se defiende con la vida (7 letras). <br><strong>Solución: CONTROL</strong></p>
+                    </div>
+                    <div class="crossword-row">
+                        <strong>2. Vertical:</strong>
+                        <p class="crossword-clue">Estado místico de estar dormido pero vigilar la TV (11 letras). <br><strong>Solución: DESPIERTO-S</strong></p>
+                    </div>
+                </div>
+
+            </aside>
+
+        </div>
+
+        <hr class="middle-divider">
+
+        <!-- Sección de Opinión / Columnistas -->
+        <footer class="bottom-section">
+            
+            <div class="opinion-column">
+                <h4 class="opinion-title">El Cirujano del Motocarro</h4>
+                <div class="opinion-author" id="opinion-author-1">Opinión - Por los Hijos</div>
+                <p class="opinion-text">"Nuestros viajes nunca han estado más seguros. Se requiere valentía extrema para sugerirle que lleve el motocarro al taller, cuando él puede revivir cualquier motor usando solo un pedazo de alambre, ingenio puro y un par de bendiciones."</p>
+            </div>
+
+            <div class="opinion-column">
+                <h4 class="opinion-title">Hazañas Auditivas del Sueño</h4>
+                <div class="opinion-author">Análisis de la ciencia</div>
+                <p class="opinion-text">"Es un misterio evolutivo: dormir profundamente en el sofá emitiendo ronquidos de 90 decibelios, pero despertar al instante en cuanto se presiona el botón de apagado. Una maravilla biológica."</p>
+            </div>
+
+            <div class="opinion-column">
+                <h4 class="opinion-title">Un Faro de Sabiduría Cotidiana</h4>
+                <div class="opinion-author" id="opinion-author-2">Redacción Familiar</div>
+                <p class="opinion-text">"Entre historias repetidas cuarenta veces y consejos sobre revisar el aceite del carro, reside el corazón más noble de nuestra historia. ¡Te queremos inmensamente, héroe!"</p>
+            </div>
+
+        </footer>
+
+    </div>
+
+    <!-- PANEL DE ACCIONES (Sólo se ve en pantalla) -->
+    <div id="action-panel" class="newspaper-actions hidden">
+        <button class="btn-action btn-edit" id="btn-return">← Modificar Datos</button>
+        <button class="btn-action btn-print" id="btn-print-newspaper">🖨️ Imprimir / Guardar PDF</button>
+    </div>
+
+
+    <!-- --- LÓGICA DE CONTROL --- -->
+    <script>
+        // --- BASE DE DATOS DE CHISTES CLÁSICOS DE PAPÁ ---
+        const dadJokes = [
+            "¿Por qué los pájaros vuelan hacia el sur en invierno? Porque caminar sería demasiado largo.",
+            "¿Qué le dice una taza a otra? ¿Qué 'taz' haciendo?",
+            "¿Cómo se llama el campeón de buceo de Japón? Tokofondo.",
+            "¿Por qué el libro de matemáticas estaba triste? Porque tenía demasiados problemas.",
+            "¿Qué hace una abeja en el gimnasio? ¡Zumba!",
+            "¿Cómo se despide un químico? Ácido un placer.",
+            "¿Por qué las naranjas no van al gimnasio? Porque se quedarían sin jugo.",
+            "¿De qué se quejan los astronautas? De falta de espacio.",
+            "¿Cómo se dice 'pañuelo' en japonés? Saka-moko.",
+            "¿Qué le dice una pared a otra? Nos vemos en la esquina."
+        ];
+
+        let currentJokeIndex = 0;
+
+        // Elementos del DOM
+        const form = document.getElementById('customizer-form');
+        const setupPanel = document.getElementById('setup-panel');
+        const newspaperPanel = document.getElementById('newspaper-panel');
+        const actionPanel = document.getElementById('action-panel');
+        
+        // Entradas del formulario
+        const inputName = document.getElementById('dad-name');
+        const inputYear = document.getElementById('dad-year');
+        const inputAchievement = document.getElementById('dad-achievement');
+        const inputAuthor = document.getElementById('son-daughter');
+        const inputPhoto = document.getElementById('dad-photo');
+        const uploadLabel = document.getElementById('upload-label');
+        const fileNameDiv = document.getElementById('file-name');
+
+        // Campos de destino del Periódico
+        const placeHeadline = document.getElementById('place-headline');
+        const placeSubheadline = document.getElementById('place-subheadline');
+        const placeCaption = document.getElementById('place-caption');
+        const placeP1 = document.getElementById('place-p1');
+        const placeP2 = document.getElementById('place-p2');
+        const placeP3 = document.getElementById('place-p3');
+        const placePhoto = document.getElementById('place-photo');
+        const placeAuthor1 = document.getElementById('opinion-author-1');
+        const placeAuthor2 = document.getElementById('opinion-author-2');
+        const jokeContent = document.getElementById('joke-content');
+        
+        // Botones de acción
+        const btnNextJoke = document.getElementById('next-joke-btn');
+        const btnReturn = document.getElementById('btn-return');
+        const btnPrint = document.getElementById('btn-print-newspaper');
+
+        // Mostrar nombre de archivo seleccionado
+        inputPhoto.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                fileNameDiv.innerText = `Archivo cargado: ${e.target.files[0].name}`;
+                uploadLabel.innerText = "✓ Fotografía Cargada";
+                uploadLabel.style.backgroundColor = "#e1ebd5";
+                uploadLabel.style.borderColor = "#7fa954";
+            } else {
+                fileNameDiv.innerText = "Ningún archivo seleccionado.";
+                uploadLabel.innerText = "📸 Selecciona una fotografía";
+                uploadLabel.style.backgroundColor = "#eae3d2";
+                uploadLabel.style.borderColor = "#9d927d";
+            }
+        });
+
+        // Evento de envío del formulario
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = inputName.value.trim();
+            const year = inputYear.value.trim();
+            const achievement = inputAchievement.value.trim();
+            const author = inputAuthor.value.trim();
+
+            // 1. Inyectar textos dinámicos
+            placeHeadline.innerText = `¡HISTÓRICO! EL MUNDO ACLAMA A ${name.toUpperCase()}`;
+            
+            placeSubheadline.innerText = `Declarado líder absoluto del control remoto desde ${year} y supremo comisionado de la sabiduría familiar de los fines de semana.`;
+            
+            placeCaption.innerText = `Retrato exclusivo de ${name}, capturado en su hábitat habitual planeando su próxima gran jugada hogareña.`;
+            
+            placeP1.innerText = `En un hito que redefinirá la historia moderna del hogar, ${name} ha sido galardonado de manera indiscutible tras demostrar una maestría absoluta en ${achievement.toLowerCase()}. El logro ha dejado atónitos a vecinos y parientes por igual.`;
+            
+            placeP2.innerText = `Nacido en el célebre año de ${year}, el homenajeado ha dedicado décadas a perfeccionar técnicas legendarias como "arreglar el carburador usando un pedazo de alambre, un empaque de gaseosa y pura fe... y que le quede mejor que salido de fábrica" y "detectar un ruido de 2 milímetros en el motor del motocarro, estando a tres cuadras de distancia y con el picó del vecino a todo volumen."`;
+            
+            placeP3.innerText = `Familiares y allegados destacan que su legado de chistes predecibles y abrazos protectores sigue siendo el principal motor espiritual de la casa. "Es un héroe de tiempo completo", afirmaron los portavoces del comité doméstico.`;
+
+            // Autores de las columnas
+            placeAuthor1.innerText = `OPINIÓN - Por ${author}`;
+            placeAuthor2.innerText = `DIARIO EDITORIAL - Por ${author}`;
+
+            // 2. Procesar imagen de Papá si existe
+            if (inputPhoto.files && inputPhoto.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    placePhoto.src = event.target.result;
+                    mostrarPeriodico();
+                };
+                reader.readAsDataURL(inputPhoto.files[0]);
+            } else {
+                // Si no subió foto, mantenemos un marcador vintage limpio
+                placePhoto.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'><rect width='400' height='300' fill='%23eae3d2'/><text x='50%' y='50%' font-family='Georgia' font-size='24' fill='%23555' font-weight='bold' dominant-baseline='middle' text-anchor='middle'>EL PAPÁ DE LA DÉCADA</text></svg>";
+                mostrarPeriodico();
+            }
+        });
+
+        function mostrarPeriodico() {
+            // Animación y cambios de visibilidad
+            setupPanel.classList.add('hidden');
+            newspaperPanel.classList.remove('hidden');
+            actionPanel.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Volver a editar el formulario
+        btnReturn.addEventListener('click', function() {
+            setupPanel.classList.remove('hidden');
+            newspaperPanel.classList.add('hidden');
+            actionPanel.classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Impresión / Guardar PDF
+        btnPrint.addEventListener('click', function() {
+            window.print();
+        });
+
+        // Sistema rotatorio de chistes de Papá
+        btnNextJoke.addEventListener('click', function() {
+            currentJokeIndex = (currentJokeIndex + 1) % dadJokes.length;
+            jokeContent.style.opacity = 0;
+            setTimeout(() => {
+                jokeContent.innerText = `"${dadJokes[currentJokeIndex]}"`;
+                jokeContent.style.opacity = 1;
+            }, 200);
+        });
+
+        // Inicializar fecha clásica elegante (Localizada a español)
+        const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        const currentDate = new Date();
+        const formattedDate = currentDate.toLocaleDateString("es-ES", dateOptions).toUpperCase();
+        document.getElementById('live-date').innerText = formattedDate;
+
+    </script>
+</body>
+</html>
